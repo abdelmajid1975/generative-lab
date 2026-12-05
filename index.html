@@ -3,181 +3,286 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مختبر الاشتقاق الأكبر التوليدي والمعجمي</title>
+    <title>المحرك التوليدي الذكي - الاشتقاق الأكبر</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; color: #1e293b; padding: 15px; max-width: 700px; margin: auto; }
-        .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); margin-bottom: 18px; }
-        h1 { color: #0f4c81; text-align: center; font-size: 1.4em; margin-bottom: 5px; }
-        .subtitle { text-align: center; color: #64748b; font-size: 0.9em; margin-bottom: 20px; }
-        
-        /* تصميم متجاوب للهاتف */
-        .form-group { margin-bottom: 15px; }
-        label { font-weight: bold; display: block; margin-bottom: 6px; color: #334155; font-size: 0.95em; }
-        select { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1em; background-color: #f8fafc; color: #0f172a; box-sizing: border-box; }
-        select:focus { border-color: #0f4c81; outline: none; background-color: #fff; }
-        
-        button { width: 100%; padding: 14px; background-color: #0f4c81; color: white; border: none; border-radius: 10px; font-size: 1.1em; cursor: pointer; margin-top: 10px; font-weight: bold; transition: background 0.2s; }
-        button:hover { background-color: #0a365c; }
-        
-        .result-container { display: none; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f1f5f9; color: #1e293b; padding: 12px; max-width: 750px; margin: auto; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 1em; cursor: pointer; background: #cbd5e1; color: #334155; }
+        .tab-btn.active { background: #0f4c81; color: white; }
+        .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 15px; }
+        h2 { color: #0f4c81; font-size: 1.25em; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .form-group { margin-bottom: 14px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; color: #334155; font-size: 0.92em; }
+        select, input, textarea { width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 1em; background-color: #f8fafc; box-sizing: border-box; font-family: inherit; }
+        select:focus, input:focus, textarea:focus { border-color: #0f4c81; outline: none; background: #fff; }
+        .btn-primary { width: 100%; padding: 13px; background-color: #0f4c81; color: white; border: none; border-radius: 10px; font-size: 1.05em; cursor: pointer; font-weight: bold; }
+        .btn-success { width: 100%; padding: 12px; background-color: #059669; color: white; border: none; border-radius: 10px; font-size: 1em; cursor: pointer; font-weight: bold; margin-top: 5px; }
         .word-header { text-align: center; background: #e0f2fe; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #bae6fd; }
-        .word-output { font-size: 2.5em; font-weight: bold; color: #0369a1; margin: 5px 0; }
-        
-        .comparison-card { border-right: 5px solid #0284c7; background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 12px; }
-        .lexicon-card { border-right: 5px solid #059669; background: #ecfdf5; padding: 15px; border-radius: 8px; }
-        .unused-card { border-right: 5px solid #d97706; background: #fffbeb; padding: 15px; border-radius: 8px; }
-        
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: bold; margin-bottom: 8px; }
-        .badge-lab { background: #bae6fd; color: #0369a1; }
-        .badge-lex { background: #a7f3d0; color: #065f46; }
-        .badge-warn { background: #fde68a; color: #92400e; }
-        
-        p.desc { margin: 5px 0 0 0; line-height: 1.6; font-size: 1em; }
+        .word-output { font-size: 2.6em; font-weight: bold; color: #0369a1; margin: 5px 0; }
+        .box-lab { border-right: 5px solid #0284c7; background: #f8fafc; padding: 14px; border-radius: 8px; margin-bottom: 12px; line-height: 1.6; }
+        .box-lex { border-right: 5px solid #059669; background: #ecfdf5; padding: 14px; border-radius: 8px; line-height: 1.6; }
+        .box-warn { border-right: 5px solid #d97706; background: #fffbeb; padding: 14px; border-radius: 8px; line-height: 1.6; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 15px; font-size: 0.8em; font-weight: bold; margin-bottom: 6px; }
+        .hidden { display: none; }
+        .row-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h1>مختبر الاشتقاق الأكبر التوليدي</h1>
-    <div class="subtitle">اختبار التوليد الهندسي ومطابقته بالمعجم العربي</div>
-
-    <div class="form-group">
-        <label>1. الحرف المضاف (المُخصِّص الصوتي والبصري):</label>
-        <select id="modifierLetter">
-            <option value="ل">اللام (ل) — الحبل، الجرّ، السحب والتعليق</option>
-            <option value="ح">الحاء (ح) — الحماية، الصون، والمنع</option>
-            <option value="ع">العين (ع) — الظهور، المواجهة، والوجه</option>
-            <option value="خ">الخاء (خ) — التواري، العمق، والإخفاء</option>
-            <option value="غ">الغين (غ) — التغييب والستر في الباطن</option>
-            <option value="ط">الطاء (ط) — الإحكام، الامتداد، والشد</option>
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label>2. النواة الثنائية (الجوهر الدلالي):</label>
-        <select id="binaryRoot">
-            <option value="ب س">ب س — البأس والشدة</option>
-            <option value="س ن">س ن — السنّ، البروز، والامتداد</option>
-            <option value="ح س">ح س — الإدراك الحسي والمباشرة</option>
-            <option value="ع ن">ع ن — العين والمواجهة</option>
-            <option value="ر س">ر س — الرأس، الأصل، والثبات</option>
-            <option value="ر ب">ر ب — المالك والمستقر الدائم</option>
-            <option value="ق ط">ق ط — القطع والفصل</option>
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label>3. التموضع المكاني للنواة:</label>
-        <select id="position">
-            <option value="end">النهاية (الحرف المضاف + النواة)</option>
-            <option value="start">الصدارة (النواة + الحرف المضاف)</option>
-            <option value="split">التفرق (حرف1 + المضاف + حرف2)</option>
-        </select>
-    </div>
-
-    <button onclick="runExperiment()">توليد الكلمة ومطابقتها معجمياً</button>
+<div class="tabs">
+    <button class="tab-btn active" id="tabLabBtn" onclick="switchTab('lab')">🧪 مختبر التوليد الآني</button>
+    <button class="tab-btn" id="tabDataBtn" onclick="switchTab('data')">⚙️ تغذية الذاكرة (إدخال الحروف)</button>
 </div>
 
-<div class="result-container" id="resultContainer">
-    <div class="word-header">
-        <div style="font-size: 0.9em; color: #0369a1;">الجذر المتولد من المعادلة:</div>
-        <div class="word-output" id="generatedWord"></div>
+<!-- القسم الأول: مختبر التوليد -->
+<div id="labSection">
+    <div class="card">
+        <h2>توليف المعادلة اللغوية</h2>
+        <div class="form-group">
+            <label>1. الحرف المضاف (المُخصِّص):</label>
+            <select id="selectLetter"></select>
+        </div>
+        <div class="form-group">
+            <label>2. النواة الثنائية (الجوهر):</label>
+            <select id="selectRoot"></select>
+        </div>
+        <div class="form-group">
+            <label>3. التموضع المكاني للنواة:</label>
+            <select id="selectPos">
+                <option value="end">النهاية (الحرف المضاف + النواة)</option>
+                <option value="start">الصدارة (النواة + الحرف المضاف)</option>
+                <option value="split">التفرق (حرف1 + المضاف + حرف2)</option>
+            </select>
+        </div>
+        <button class="btn-primary" onclick="generateEquation()">توضيب المعنى ومطابقته</button>
+    </div>
+
+    <div id="resultArea" class="hidden">
+        <div class="word-header">
+            <div style="font-size: 0.9em; color: #0369a1;">الجذر الثلاثي المتولد:</div>
+            <div class="word-output" id="outWord"></div>
+        </div>
+        <div class="card">
+            <div class="box-lab">
+                <span class="badge" style="background:#bae6fd; color:#0369a1;">🧠 المعنى المُوضَّب آلياً بالمعادلة</span>
+                <div id="outLab"></div>
+            </div>
+            <div id="lexContainer" class="box-lex">
+                <span class="badge" id="lexBadge" style="background:#a7f3d0; color:#065f46;">📖 المطابقة المعجمية</span>
+                <div id="outLex"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- القسم الثاني: تغذية الذاكرة -->
+<div id="dataSection" class="hidden">
+    <div class="card">
+        <h2>1. إضافة حرف مخصص للذاكرة</h2>
+        <div class="row-2 form-group">
+            <div>
+                <label>الحرف:</label>
+                <input type="text" id="newLetterChar" maxlength="1" placeholder="مثال: ف">
+            </div>
+            <div>
+                <label>دلالته الجوهرية (تُحفظ مرة واحدة):</label>
+                <input type="text" id="newLetterMeaning" placeholder="مثال: الفتح والنفاذ والفصل">
+            </div>
+        </div>
+        <button class="btn-success" onclick="saveNewLetter()">+ حفظ الحرف في الذاكرة</button>
     </div>
 
     <div class="card">
-        <div class="comparison-card">
-            <span class="badge badge-lab">🧪 النتيجة المختبرية (التحليل التوليدي)</span>
-            <p class="desc" id="labAnalysis"></p>
+        <h2>2. إضافة نواة ثنائية للذاكرة</h2>
+        <div class="row-2 form-group">
+            <div>
+                <label>النواة (حرفان):</label>
+                <input type="text" id="newRootChars" maxlength="3" placeholder="مثال: ق م">
+            </div>
+            <div>
+                <label>جوهرها الدلالي:</label>
+                <input type="text" id="newRootMeaning" placeholder="مثال: القمة والارتفاع والاجتماع">
+            </div>
         </div>
+        <button class="btn-success" onclick="saveNewRoot()">+ حفظ النواة في الذاكرة</button>
+    </div>
 
-        <div id="lexiconBox" class="lexicon-card">
-            <span id="lexiconBadge" class="badge badge-lex">📖 النتيجة المعجمية (لسان العرب / الوسيط)</span>
-            <p class="desc" id="lexiconText"></p>
+    <div class="card">
+        <h2>3. توثيق شرح معجمي لجذر ثلاثي (اختياري)</h2>
+        <div class="row-2 form-group">
+            <div>
+                <label>الكلمة الثلاثية:</label>
+                <input type="text" id="newLexWord" maxlength="3" placeholder="مثال: لقم">
+            </div>
+            <div>
+                <label>المعنى المعجمي للتحقق:</label>
+                <input type="text" id="newLexMeaning" placeholder="مثال: أخذ الشيء بسرعة نحو الفم">
+            </div>
         </div>
+        <button class="btn-success" onclick="saveNewLexicon()">+ حفظ في المعجم الداخلي</button>
     </div>
 </div>
 
 <script>
-    const lettersData = {
-        "ل": { name: "اللام (الحبل والجرّ)", startAction: "يجرّ ويسحب نحو الذات", endAction: "يربط ويعلّق في الميدان", splitAction: "يُقيّد من الداخل ويمنع الحركة" },
-        "ح": { name: "الحاء (الحماية والمنع)", startAction: "يقيم حاجز حماية لمنع", endAction: "يصون ويحفظ أثر", splitAction: "يحوط ويحصر من الداخل" },
-        "ع": { name: "العين (الظهور والمواجهة)", startAction: "يُظهر على الوجه في مواجهة", endAction: "يوجه نحو العيان", splitAction: "يكشف باطن" },
-        "خ": { name: "الخاء (التواري والعمق)", startAction: "يُغيب في العمق", endAction: "يُثبّت في الباطن", splitAction: "يسحب القوة ويُخفيها في الداخل فينقص" },
-        "غ": { name: "الغين (التغييب والستر)", startAction: "يستر ويُخفي", endAction: "يُواري في التراب أو الباطن", splitAction: "يغمر من الداخل" },
-        "ط": { name: "الطاء (الإحكام والامتداد)", startAction: "يُحكم ويشدّ", endAction: "يمدّ ويُمكّن في المكان", splitAction: "يُطبق على الوسط" }
+    // البيانات التأسيسية الافتراضية
+    const defaultLetters = {
+        "ل": "الحبل، الجرّ، السحب والتعليق",
+        "ح": "الحفظ، الصون، والحماية",
+        "خ": "الإتلاف، النقض، والإفساد (عكس الحاء)",
+        "ع": "الظهور، الوضوح، والمواجهة",
+        "غ": "التواري، الستر، والإخفاء (عكس العين)",
+        "ط": "العلو، الاتساع، والامتداد",
+        "ص": "الاتحاد، التجمع، والصلابة (عكس الطاء)",
+        "س": "السِّن، القطع السلس، والسلامة",
+        "ش": "الانتشار كالشعاع، التفرق، والشر (عكس السين)"
     };
 
-    const rootsData = {
+    const defaultRoots = {
         "ب س": "البأس والشدة",
-        "س ن": "السنّ والبروز والامتداد",
+        "س ن": "السنّ، البروز، والامتداد",
         "ح س": "الإدراك الحسي والمباشرة",
-        "ع ن": "العين والمواجهة",
-        "ر س": "الرأس والأصل والثبات",
         "ر ب": "المالك والمستقر الدائم",
-        "ق ط": "القطع والفصل"
+        "ق ط": "القطع والفصل والانتهاء",
+        "ع ن": "العين والمواجهة",
+        "ر س": "الرأس والأصل والثبات"
     };
 
-    // نواة المعجم العربي للمقارنة الآنية
-    const arabicLexicon = {
-        "لبس": "لَبِسَ الثَّوْبَ: اسْتَتَرَ بِهِ وَتَغَطَّى لِيَدْفَعَ عَنْ نَفْسِهِ الحَرَّ وَالبَرْدَ وَالأَذَى (جلب الحماية والبأس للجسد).",
-        "بسل": "بَسَلَ الرَّجُلُ بَسَالَةً: شَجُعَ وَاشتَدَّ فِي الحَرْبِ وَثَبَتَ فِيهَا وَلَمْ يَفِرَّ (انطلاق البأس وارتباطه بالميدان).",
-        "بخس": "بَخَسَهُ حَقَّهُ: نَقَصَهُ وَظَلَمَهُ وَأَخْفَى قَدْرَهُ (تغييب القوة والشدة من الداخل فينقص الحق).",
-        "حبس": "حَبَسَ الشَّيْءَ: مَنَعَهُ وَأَمْسَكَهُ وَحَجَزَهُ عَنِ الانْطِلَاقِ (إقامة حاجز لمنع البأس والأذى).",
-        "عبس": "عَبَسَ وَجْهُهُ: قَطَّبَ وَتَجَهَّمَ وَظَهَرَتْ عَلَيْهِ الشِّدَّةُ وَالغِلْظَةُ (ظهور البأس على الوجه).",
-        "بسط": "بَسَطَ الشَّيْءَ: نَشَرَهُ وَمَدَّهُ وَمَكَّنَهُ فِي المَكَانِ (امتداد القدرة والتمكين).",
-        "لسن": "اللِّسَانُ: عُضْوُ النُّطْقِ وَالْبَيَانِ المُمْتَدُّ فِي الفَمِ بَيْنَ الأَسْنَانِ كَالحَبْلِ المُعَلَّقِ.",
-        "لحس": "لَحَسَ الشَّيْءَ بِلِسَانِهِ: لَعِقَهُ وَمَسَحَهُ بِإِدْرَاكٍ حِسِّيٍّ مُبَاشِرٍ.",
-        "لعن": "لَعَنَهُ: طَرَدَهُ وَأَبْعَدَهُ بِالسُّخْطِ وَشَرِّ النَّظْرَةِ المُوَجَّهَةِ إِلَيْهِ.",
-        "علن": "عَلَنَ الأَمْرُ: ظَهَرَ وَانْكَشَفَ وَبَرَزَ لِلْعِيَانِ بَعْدَ خَفَاءٍ (سحب الخفي من الباطن للظاهر).",
-        "رسخ": "رَسَخَ الشَّيْءُ: ثَبَتَ أَصْلُهُ فِي عُمْقِ الأَرْضِ وَاسْتَقَرَّ فَلَمْ يَتَزَحْزَحْ.",
-        "غرس": "غَرَسَ الشَّجَرَ: أَثْبَتَ أَصْلَهُ وَرَأْسَهُ فِي التُّرَابِ وَسَتَرَهُ لِيَنْمُوَ.",
-        "ربط": "رَبَطَ الشَّيْءَ: شَدَّهُ وَأَحْكَمَ تَثْبِيتَهُ فِي مَكَانِهِ المُسْتَقِرِّ.",
-        "غرب": "غَرَبَتِ الشَّمْسُ: تَوَارَتْ وَاخْتَفَتْ عَنْ مَكَانِهَا الظَّاهِرِ فِي السَّمَاءِ.",
-        "قطع": "قَطَعَ الشَّيْءَ: فَصَلَهُ وَأَزَالَهُ عَنْ أَصْلِهِ إِزَالَةً تَامَّةً."
+    const defaultLexicon = {
+        "لبس": "لَبِسَ الثَّوْبَ: اسْتَتَرَ بِهِ لِيَدْفَعَ الأَذَى وَالبَرْدَ (جلب البأس والحماية للجسد).",
+        "بسل": "بَسَلَ الرَّجُلُ: شَجُعَ وَاشتَدَّ فِي الحَرْبِ وَثَبَتَ فِيهَا (انطلاق البأس وارتباطه بالميدان).",
+        "بخس": "بَخَسَهُ حَقَّهُ: نَقَصَهُ وَأَخْفَى قَدْرَهُ (إتلاف ونقض البأس من الداخل).",
+        "خرب": "خَرِبَ المَكَانُ: فَسَدَ وَتَهَدَّمَ بِنَاؤُهُ (إتلاف ونقض المستقر الدائم).",
+        "ربص": "تَرَبَّصَ بِهِ: انْتَظَرَهُ مُتَجَمِّعاً وَثَابِتاً فِي مَكَانِهِ (تجمع الذات وصلابتها في المستقر).",
+        "قسط": "قَسَطَ فِي الحُكْمِ: عَدَلَ وَقَسَمَ بِسَلَاسَةٍ وَنِظَامٍ.",
+        "قشط": "قَشَطَ الغِطَاءَ: نَزَعَهُ وَفَرَّقَهُ بِقُوَّةٍ وَانْتِشَارٍ."
     };
 
-    function runExperiment() {
-        const mod = document.getElementById("modifierLetter").value;
-        const root = document.getElementById("binaryRoot").value;
-        const pos = document.getElementById("position").value;
+    // تحميل البيانات من ذاكرة المتصفح الدائمة
+    let lettersDB = JSON.parse(localStorage.getItem("gen_letters")) || defaultLetters;
+    let rootsDB = JSON.parse(localStorage.getItem("gen_roots")) || defaultRoots;
+    let lexiconDB = JSON.parse(localStorage.getItem("gen_lexicon")) || defaultLexicon;
 
-        const r1 = root.split(" ")[0];
-        const r2 = root.split(" ")[1];
+    function refreshDropdowns() {
+        const selL = document.getElementById("selectLetter");
+        const selR = document.getElementById("selectRoot");
+        selL.innerHTML = "";
+        selR.innerHTML = "";
+
+        for (let char in lettersDB) {
+            let opt = document.createElement("option");
+            opt.value = char;
+            opt.text = `${char} — (${lettersDB[char]})`;
+            selL.appendChild(opt);
+        }
+
+        for (let r in rootsDB) {
+            let opt = document.createElement("option");
+            opt.value = r;
+            opt.text = `${r} — (${rootsDB[r]})`;
+            selR.appendChild(opt);
+        }
+    }
+
+    function switchTab(tab) {
+        if (tab === "lab") {
+            document.getElementById("labSection").classList.remove("hidden");
+            document.getElementById("dataSection").classList.add("hidden");
+            document.getElementById("tabLabBtn").classList.add("active");
+            document.getElementById("tabDataBtn").classList.remove("active");
+            refreshDropdowns();
+        } else {
+            document.getElementById("labSection").classList.add("hidden");
+            document.getElementById("dataSection").classList.remove("hidden");
+            document.getElementById("tabLabBtn").classList.remove("active");
+            document.getElementById("tabDataBtn").classList.add("active");
+        }
+    }
+
+    // المعادلة الذكية لتوضيب المعنى تلقائياً من المدخلات
+    function generateEquation() {
+        const mod = document.getElementById("selectLetter").value;
+        const root = document.getElementById("selectRoot").value;
+        const pos = document.getElementById("selectPos").value;
+
+        const modMean = lettersDB[mod];
+        const rootMean = rootsDB[root];
+        const cleanRoot = root.replace(/\s+/g, '');
+        const r1 = cleanRoot[0];
+        const r2 = cleanRoot[1];
+
         let word = "";
-        let analysis = "";
+        let autoSentence = "";
 
         if (pos === "end") {
             word = mod + r1 + r2;
-            analysis = `حرف <strong>${lettersData[mod].name}</strong> يتصدر البنية لـ <strong>${lettersData[mod].startAction}</strong> جوهر <strong>(${rootsData[root]})</strong> في آخر الكلمة.`;
+            autoSentence = `تتصدر دلالة <strong>[${modMean}]</strong> (حرف ${mod}) لتجلب وتُوجّه أثرها مباشرة نحو جوهر <strong>[${rootMean}]</strong> (${cleanRoot}) بوصفه غاية الفعل.`;
         } else if (pos === "start") {
             word = r1 + r2 + mod;
-            analysis = `ينطلق جوهر <strong>(${rootsData[root]})</strong> من الصدارة، ويأتي حرف <strong>${lettersData[mod].name}</strong> في النهاية لـ <strong>${lettersData[mod].endAction}</strong>.`;
+            autoSentence = `ينطلق جوهر <strong>[${rootMean}]</strong> (${cleanRoot}) من الذات بقوة التأسيس، ليختمه حرف (${mod}) بدلالة <strong>[${modMean}]</strong> ويُحدد مآله.`;
         } else if (pos === "split") {
             word = r1 + mod + r2;
-            analysis = `يتوسط حرف <strong>${lettersData[mod].name}</strong> بين طرفي النواة <strong>(${r1} - ${r2})</strong> لـ <strong>${lettersData[mod].splitAction}</strong> جوهر <strong>(${rootsData[root]})</strong>.`;
+            autoSentence = `يتوسط حرف (${mod}) بدلالته <strong>[${modMean}]</strong> بين طرفي <strong>[${rootMean}]</strong> (${r1} - ${r2}) ليتحكم في مساره الداخلي أو ينقله بين الطرفين.`;
         }
 
-        document.getElementById("generatedWord").innerText = word;
-        document.getElementById("labAnalysis").innerHTML = analysis;
+        document.getElementById("outWord").innerText = word;
+        document.getElementById("outLab").innerHTML = autoSentence;
 
-        const lexiconBox = document.getElementById("lexiconBox");
-        const lexiconBadge = document.getElementById("lexiconBadge");
-        const lexiconText = document.getElementById("lexiconText");
+        const lexContainer = document.getElementById("lexContainer");
+        const lexBadge = document.getElementById("lexBadge");
+        const outLex = document.getElementById("outLex");
 
-        if (arabicLexicon[word]) {
-            lexiconBox.className = "lexicon-card";
-            lexiconBadge.className = "badge badge-lex";
-          lexiconBadge.innerText = "✅ تطابق معجمي (جذر مستعمل في اللسان العربي)";
-                        lexiconText.innerText = arabicLexicon[word];
+        if (lexiconDB[word]) {
+            lexContainer.className = "box-lex";
+            lexBadge.style.background = "#a7f3d0";
+            lexBadge.style.color = "#065f46";
+            lexBadge.innerText = "✅ موثق في المعجم الداخلي";
+            outLex.innerText = lexiconDB[word];
         } else {
-            lexiconBox.className = "unused-card";
-            lexiconBadge.className = "badge badge-warn";
-            lexiconBadge.innerText = "⚠️ خارج النواة المعجمية الحالية (أو جذر مهمل)";
-            lexiconText.innerText = "الكلمة (" + word + ") غير مضافة بعد في قاعدة المقارنة المصغرة، أو أنها من الجذور المهملة التي يولّدها القياس الهندسي دون استعمال معجمي.";
+            lexContainer.className = "box-warn";
+            lexBadge.style.background = "#fde68a";
+            lexBadge.style.color = "#92400e";
+            lexBadge.innerText = "⚠️ غير مسجل في المعجم الداخلي بعد";
+            outLex.innerText = `الكلمة (${word}) متولدة قياسياً. يمكنك إضافة معناها المعجمي من تبويب (تغذية الذاكرة) لتوثيق التطابق مستقبلاً.`;
         }
-        document.getElementById("resultContainer").style.display = "block";
+
+        document.getElementById("resultArea").classList.remove("hidden");
     }
 
+    function saveNewLetter() {
+        const c = document.getElementById("newLetterChar").value.trim();
+        const m = document.getElementById("newLetterMeaning").value.trim();
+        if (!c || !m) return alert("يرجى إدخال الحرف ودلالته.");
+        lettersDB[c] = m;
+        localStorage.setItem("gen_letters", JSON.stringify(lettersDB));
+        document.getElementById("newLetterChar").value = "";
+        document.getElementById("newLetterMeaning").value = "";
+        alert(`تم حفظ حرف (${c}) بنجاح! يمكنك الآن تجربته في المختبر.`);
+    }
+
+    function saveNewRoot() {
+        let r = document.getElementById("newRootChars").value.trim().replace(/\s+/g, '');
+        const m = document.getElementById("newRootMeaning").value.trim();
+        if (r.length !== 2 || !m) return alert("يرجى إدخال حرفين للنواة الثنائية ودلالتهما.");
+        const formattedRoot = r[0] + " " + r[1];
+        rootsDB[formattedRoot] = m;
+        localStorage.setItem("gen_roots", JSON.stringify(rootsDB));
+        document.getElementById("newRootChars").value = "";
+        document.getElementById("newRootMeaning").value = "";
+        alert(`تم حفظ النواة (${formattedRoot}) بنجاح!`);
+    }
+
+    function saveNewLexicon() {
+        const w = document.getElementById("newLexWord").value.trim();
+        const m = document.getElementById("newLexMeaning").value.trim();
+        if (w.length !== 3 || !m) return alert("يرجى إدخال كلمة ثلاثية ومعناها المعجمي.");
+        lexiconDB[w] = m;
+        localStorage.setItem("gen_lexicon", JSON.stringify(lexiconDB));
+        document.getElementById("newLexWord").value = "";
+        document.getElementById("newLexMeaning").value = "";
+        alert(`تم توثيق (${w}) في المعجم بنجاح!`);
+    }
+
+    refreshDropdowns();
 </script>
 </body>
 </html>

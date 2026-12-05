@@ -167,7 +167,17 @@
         if (arabicLexicon[word]) {
             lexiconBox.className = "lexicon-card";
             lexiconBadge.className = "badge badge-lex";
-            lexiconBadge.innerText = "✅ تطابق معجمي (جذر مستعمل في اللسان العربي)";
+          lexiconBadge.innerText = "✅ تطابق معجمي (جذر مستعمل في اللسان العربي)";
+                        lexiconText.innerText = arabicLexicon[word];
+        } else {
+            lexiconBox.className = "unused-card";
+            lexiconBadge.className = "badge badge-warn";
+            lexiconBadge.innerText = "⚠️ خارج النواة المعجمية الحالية (أو جذر مهمل)";
+            lexiconText.innerText = "الكلمة (" + word + ") غير مضافة بعد في قاعدة المقارنة المصغرة، أو أنها من الجذور المهملة التي يولّدها القياس الهندسي دون استعمال معجمي.";
+        }
+        document.getElementById("resultContainer").style.display = "block";
+    }
+
 </script>
 </body>
 </html>
